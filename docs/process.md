@@ -23,6 +23,7 @@ The README stays brief, mostly points elsewhere, and works as a handover.
 
 - Never use brainstorming.
 - Use Playwright only when the owner explicitly asks.
+- Keep everything lightweight.
 
 ## Branches
 
@@ -30,3 +31,4 @@ The README stays brief, mostly points elsewhere, and works as a handover.
 - `development`: branched from `main`. Has the planning documents merged in.
 - `questionnaires`: branched from `development`. The planning work, now merged.
 - `creation`: branched from `development`. Implementation happens here.
+- `gh-pages`: what the live site is served from. Push `creation` to it to publish.

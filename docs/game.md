@@ -10,7 +10,7 @@ A two-player voice game for friends who are on a Discord call. The name is writt
 4. There are exactly two players and no spectators.
 5. The first A is chosen at random. Roles swap every round.
 
-The phone remembers the player's name.
+The browser remembers the player's name.
 
 ## Round
 
@@ -36,13 +36,14 @@ Each player presses "ready" and can take it back. When both are ready, the next 
 
 ## Leaving and disconnecting
 
-The lobby and round are saved. A player who drops reopens the page and carries on. The other player can leave to end the game.
+There is no rejoining. A player who leaves, reloads or closes the page ends the game, and the other is told and returned to the first screen. The browser asks for confirmation before closing a game in progress.
 
 ## Choices made by Claude
 
 The owner can change any of these.
 
-- The disconnect behaviour above.
 - While B works, A sees one line: listening, recording or writing the guess.
 - The mute reminder also appears when A plays the original during the round. The owner's answer was "whoever plays the original is reminded"; it is not shown at the reveal, where nothing is secret.
 - A can hear B's recording both as recorded and reversed.
+- B must record an imitation before the guess box appears.
+- A recording stops by itself at 5 seconds.

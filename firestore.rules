@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// There is no sign-in, so these rules cannot tell players apart. They limit what
+// can be written, stop lobbies being listed, and stop a third player replacing
+// the second one.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /lobbies/{code} {
+      function isCode() {
+        return code.matches('[1-9][0-9]{2}');
+      }
+
+      function isName(value) {
+        return value is string && value.size() > 0 && value.size() <= 20;
+      }
+
+      function isClip(value) {
+        return value == null || (value is bytes && value.size() <= 400000);
+      }
+
+      function isLobby(data) {
+        return data.keys().hasOnly(fields()) && data.keys().hasAll(fields())
+          && isName(data.host)
+          && (data.guest == null || isName(data.guest))
+          && data.phase in ['wait', 'record', 'imitate', 'reveal']
+          && data.a in ['host', 'guest']
+          && data.round is int
+          && isClip(data.original)
+          && isClip(data.imitation)
+          && data.doing in ['listen', 'record', 'guess']
+          && data.guess is string && data.guess.size() <= 200
+          && data.ready.keys().hasOnly(['host', 'guest'])
+          && data.ready.host is bool
+          && data.ready.guest is bool
+          && data.updatedAt == request.time;
+      }
+
+      function fields() {
+        return ['host', 'guest', 'phase', 'a', 'round', 'original', 'imitation',
+                'doing', 'guess', 'ready', 'updatedAt'];
+      }
+
+      // An untouched lobby can be taken over, so abandoned codes free up.
+      function isStale() {
+        return resource.data.updatedAt < request.time - duration.value(2, 'h');
+      }
+
+      allow get: if isCode();
+      allow create: if isCode() && isLobby(request.resource.data)
+        && request.resource.data.guest == null;
+      allow update: if isLobby(request.resource.data)
+        && (isStale()
+          || (request.resource.data.host == resource.data.host
+            && (resource.data.guest == null
+              || request.resource.data.guest == resource.data.guest)));
+      allow delete: if isCode();
+    }
+  }
+}

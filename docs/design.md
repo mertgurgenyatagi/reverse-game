@@ -14,7 +14,7 @@
 ## Layout
 
 - Pages do not scroll.
-- Works on phones and computers. On a computer the game stays small and phone-sized in the middle of the window.
+- Made for computers: the game stays small and phone-sized in the middle of the window. Phones should work, without extra effort spent on them.
 
 ## Wording
 
