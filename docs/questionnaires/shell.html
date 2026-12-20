@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reverse game questionnaire</title>
+<meta name="claude:search" content="A ten-question form for planning a voice game where recordings are played backwards. Type an answer under each question, then copy all questions and answers to the clipboard. A waveform at the bottom fills in as you answer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one left-aligned column of questions, with a dock at the bottom holding a waveform (progress) and the copy button */
+:root {
+  --bg: #e8ecfa;
+  --surface: #ffffff;
+  --ink: #181b40;
+  --muted: #545a82;
+  --line: #c3cae8;
+  --accent: #3340d6;
+  --on-accent: #ffffff;
+  --hot: #d81e6f;
+  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --body: "Figtree", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11132c;
+    --surface: #1b1e40;
+    --ink: #eef0ff;
+    --muted: #a7add4;
+    --line: #373d6b;
+    --accent: #99a2ff;
+    --on-accent: #11132c;
+    --hot: #ff6ba9;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11132c;
+  --surface: #1b1e40;
+  --ink: #eef0ff;
+  --muted: #a7add4;
+  --line: #373d6b;
+  --accent: #99a2ff;
+  --on-accent: #11132c;
+  --hot: #ff6ba9;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--body);
+}
+.column {
+  width: min(100%, 660px);
+  margin: 0 auto;
+  padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+}
+header { padding-top: calc(48px + env(safe-area-inset-top)); padding-bottom: 36px; }
+h1 {
+  margin: 0 0 12px;
+  font: 800 clamp(2.4rem, 9vw, 3.8rem)/1 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+header p { margin: 0; color: var(--muted); max-width: 46ch; }
+header .count { color: var(--hot); font-weight: 600; margin-bottom: 6px; }
+
+ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  scroll-margin: 20px 0 170px;
+}
+label { display: flex; gap: 14px; align-items: flex-start; font: 500 1.2rem/1.35 var(--display); text-wrap: pretty; }
+.num {
+  flex: none;
+  width: 2rem; height: 2rem;
+  margin-top: -0.15rem;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  color: var(--muted);
+  font: 800 0.95rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+li.done .num { background: var(--hot); border-color: var(--hot); color: var(--surface); }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 3.4rem;
+  margin-top: 14px;
+  padding: 13px 14px;
+  resize: none;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font: 400 1rem/1.5 var(--body);
+}
+textarea::placeholder { color: var(--muted); }
+textarea:focus { outline: none; border-color: var(--accent); }
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  margin-top: 28px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 12px 0 calc(14px + env(safe-area-inset-bottom));
+}
+.wave { display: flex; gap: 6px; height: 44px; }
+.wave button {
+  flex: 1;
+  display: flex; align-items: center; justify-content: space-evenly;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.wave i { width: 3px; border-radius: 3px; background: var(--line); transition: background-color .2s, transform .25s; }
+.wave button.done i { background: var(--hot); }
+.wave button.done i:nth-child(odd) { transform: scaleY(1.25); }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+#status { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+#copy {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 999px;
+  padding: 13px 26px;
+  font: 600 1rem/1 var(--body);
+  cursor: pointer;
+}
+#copy:hover { filter: brightness(1.1); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#fallback { display: none; margin-top: 10px; height: 8rem; overflow: auto; resize: vertical; }
+@media (max-width: 420px) {
+  .wave { gap: 3px; }
+  .wave i { width: 2px; }
+  #copy { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .wave i { transition: none; } }
+</style>
+</head>
+<body>
+
+<!-- Edit only this block for a new questionnaire. -->
+<script type="application/json" id="data">
+{
+  "number": 5,
+  "topic": "Last loose ends",
+  "questions": [
+    "Should A also be reminded to mute before playing the original later in the round?",
+    "Should B be able to give up and jump straight to the reveal?",
+    "Should B be able to ask A for a new recording?",
+    "Should A be able to hear B's recording before the reveal?",
+    "Which should sit at the top of the reveal screen, B's guess or the original recording?",
+    "Should your phone remember your name for next time?",
+    "Should screens change with a gentle animation?",
+    "Should the Turkish wording be playful or plain?",
+    "Should buttons and boxes have sharp corners or rounded ones?",
+    "Is there anything you care about that we haven't asked?"
+  ]
+}
+</script>
+
+<header class="column">
+  <p class="count" id="count"></p>
+  <h1 id="topic"></h1>
+  <p>Answer in your own words. When you're done, copy everything and paste it into the chat.</p>
+</header>
+
+<main class="column">
+  <ol id="list"></ol>
+</main>
+
+<div class="dock">
+  <div class="column">
+    <div class="wave" id="wave"></div>
+    <div class="actions">
+      <p id="status" role="status"></p>
+      <button type="button" id="copy">Copy to clipboard</button>
+    </div>
+    <textarea id="fallback" readonly aria-label="Questions and answers to copy"></textarea>
+  </div>
+</div>
+
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById('data').textContent);
+  const key = 'reverse-game-questionnaire-' + data.number;
+  const list = document.getElementById('list');
+  const wave = document.getElementById('wave');
+  const status = document.getElementById('status');
+  const fallback = document.getElementById('fallback');
+  let answers = data.questions.map(() => '');
+
+  document.getElementById('count').textContent = 'Questionnaire ' + data.number;
+  document.getElementById('topic').textContent = data.topic;
+
+  function grow(box) {
+    box.style.height = 'auto';
+    box.style.height = (box.scrollHeight + 4) + 'px';
+  }
+
+  function progress() {
+    let done = 0;
+    answers.forEach((answer, i) => {
+      const filled = answer.trim() !== '';
+      if (filled) done++;
+      list.children[i].classList.toggle('done', filled);
+      wave.children[i].classList.toggle('done', filled);
+    });
+    status.textContent = done + ' of ' + answers.length + ' answered';
+  }
+
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify(answers)); } catch (e) {}
+  }
+
+  function restore(saved) {
+    if (!Array.isArray(saved)) return;
+    answers = data.questions.map((_, i) => typeof saved[i] === 'string' ? saved[i] : '');
+  }
+
+  function start(hot) {
+    try { restore(JSON.parse(localStorage.getItem(key))); } catch (e) {}
+    if (hot && hot.number === data.number) restore(hot.answers);
+
+    data.questions.forEach((question, i) => {
+      const item = document.createElement('li');
+      const label = document.createElement('label');
+      const num = document.createElement('span');
+      const box = document.createElement('textarea');
+      const id = 'answer-' + (i + 1);
+
+      num.className = 'num';
+      num.textContent = i + 1;
+      label.htmlFor = id;
+      label.append(num, document.createTextNode(question));
+      box.id = id;
+      box.rows = 1;
+      box.placeholder = 'Your answer';
+      box.value = answers[i];
+      box.addEventListener('input', () => {
+        answers[i] = box.value;
+        fallback.style.display = 'none';
+        grow(box);
+        progress();
+        save();
+      });
+      item.append(label, box);
+      list.append(item);
+
+      const segment = document.createElement('button');
+      segment.type = 'button';
+      segment.setAttribute('aria-label', 'Go to question ' + (i + 1));
+      for (let b = 0; b < 5; b++) {
+        const bar = document.createElement('i');
+        bar.style.height = (8 + ((i * 7 + b * 11 + data.number * 3) % 24)) + 'px';
+        segment.append(bar);
+      }
+      segment.addEventListener('click', () => {
+        box.focus({ preventScroll: true });
+        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      wave.append(segment);
+    });
+
+    list.querySelectorAll('textarea').forEach(grow);
+    if (document.fonts) document.fonts.ready.then(() => list.querySelectorAll('textarea').forEach(grow));
+    progress();
+  }
+
+  function asText() {
+    const blocks = data.questions.map((question, i) =>
+      '## ' + (i + 1) + '. ' + question + '\n' + (answers[i].trim() || '(no answer)'));
+    return '# Questionnaire ' + data.number + ': ' + data.topic + '\n\n' + blocks.join('\n\n') + '\n';
+  }
+
+  document.getElementById('copy').addEventListener('click', () => {
+    const text = asText();
+    const blank = answers.filter(a => !a.trim()).length;
+    const failed = () => {
+      fallback.value = text;
+      fallback.style.display = 'block';
+      fallback.select();
+      status.textContent = "Couldn't copy. Copy the selected text below.";
+    };
+    const copied = () => {
+      fallback.style.display = 'none';
+      status.textContent = blank ? 'Copied, with ' + blank + ' left blank' : 'Copied. Paste it into the chat.';
+    };
+    try {
+      navigator.clipboard.writeText(text).then(copied, failed);
+    } catch (e) {
+      failed();
+    }
+  });
+
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ number: data.number, answers: answers }));
+  if (hot && hot.ready) hot.ready(start);
+  else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
