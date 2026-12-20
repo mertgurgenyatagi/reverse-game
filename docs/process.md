@@ -1,8 +1,8 @@
 # How this project is run
 
-## Questionnaires come before implementation
+## Questionnaires (finished)
 
-Do not start implementing until the owner says they are satisfied with the questionnaires.
+Implementation waited until the owner was satisfied, which they confirmed on 2026-12-20 after round 5. The format is kept here in case more rounds are wanted.
 
 - Each round has 10 simple, standalone questions, with no body text that asks more.
 - The page is [questionnaires/shell.html](questionnaires/shell.html). For a new round, edit only its JSON data block.
@@ -26,4 +26,7 @@ The README stays brief, mostly points elsewhere, and works as a handover.
 
 ## Branches
 
-`main`, then `development` branched from it, then `questionnaires` branched from `development`. Questionnaire work happens on `questionnaires`.
+- `main`: the initial commit only, so far.
+- `development`: branched from `main`. Has the planning documents merged in.
+- `questionnaires`: branched from `development`. The planning work, now merged.
+- `creation`: branched from `development`. Implementation happens here.

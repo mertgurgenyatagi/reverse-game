@@ -4,7 +4,7 @@ A small two-player web game: record a phrase, hear it reversed, imitate it, and 
 
 ## Where things stand (2026-12-20)
 
-Five questionnaire rounds are done. No code has been written. Next, the owner says whether to run another round or start implementation.
+Planning is finished: the owner is satisfied after five questionnaire rounds. Implementation happens on the `creation` branch. No code has been written yet.
 
 ## Read
 
